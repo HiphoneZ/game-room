@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090c13">
+  <meta name="description" content="HiphoneZ 游戏大厅。在线玩《魂战突围》，看两部预告片，查看体术和隐藏擂台出招表。">
+  <meta property="og:title" content="HiphoneZ Arcade · 游戏大厅">
+  <meta property="og:description" content="开局一双拳，刀枪全靠抢。现在就玩《魂战突围》。">
+  <meta property="og:image" content="https://hiphonez.github.io/soul-fight/poster.jpg">
+  <meta property="og:url" content="https://hiphonez.github.io/game-room/">
+  <link rel="canonical" href="https://hiphonez.github.io/game-room/">
+  <title>游戏大厅 · HiphoneZ Arcade</title>
+  <link rel="icon" type="image/svg+xml" href="lobby/pad.svg">
+  <link rel="stylesheet" href="lobby/hall.css">
+  <link rel="preload" as="image" href="/soul-fight/lobby/heroes.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/soul-fight/lobby/title.webp" fetchpriority="high">
+  <script type="module" src="lobby/hall.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="symbol-bank">
+    <symbol id="copy" viewBox="0 0 24 24"><path d="m9.5 14.5 5-5M8 9.2 6.8 10.4l-3 3a5 5 0 0 0 7 7l3.7-3.7M16 14.8l1.2-1.2 3-3a5 5 0 0 0-7-7L9.5 7.3"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+    <symbol id="git" viewBox="0 0 24 24">
+      <path class="solid" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.91c.58.1.8-.25.8-.56v-2.2c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.7.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.37.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.27-5.23-5.69 0-1.25.45-2.28 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.17 1.18A11.1 11.1 0 0 1 12 5.96c.98 0 1.97.13 2.89.39 2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.73.82 1.18 1.85 1.18 3.1 0 4.43-2.7 5.39-5.26 5.68.42.36.78 1.06.78 2.13v3.23c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path class="solid" d="M6 3.9c0-1 1.05-1.53 1.92-1.03l13.03 8.08c.81.5.81 1.6 0 2.1L7.92 21.13C7.05 21.64 6 21.12 6 20.1Z"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v6h8V3M7 21v-7h10v7"/></symbol>
+    <symbol id="pad" viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 5l1 6c.52 3.6-2.9 4.02-4.5 1.8L15.4 16H8.6l-2.1 2.8C4.9 21.02 1.48 20.6 2 17l1-6q1-5 5-5ZM6 11h4M8 9v4"/><circle cx="15.1" cy="12" r="1.1" class="solid"/><circle cx="17.8" cy="9.6" r="1.1" class="solid"/></symbol>
+    <symbol id="keys" viewBox="0 0 24 24"><rect x="1.6" y="4.4" width="20.8" height="15.2" rx="2"/><path d="M5 8.6h.3m3 0h.3m3.3 0h.3m3.1 0h.3m3.2 0h.3M5 12h.3m3 0h.3m3.3 0h.3m3.1 0h.3m3.2 0h.3M8 15.6h8"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="reel" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="m10 8 7 4-7 4Z" class="solid"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 3v6h6M3.5 8.5a9 9 0 1 1 .2 7.5M12 7v5l3.5 2.3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  </svg>
+  <header class="mast"><div class="wrap">
+    <a class="wordmark" href="./" aria-label="HiphoneZ 游戏大厅"><img src="lobby/pad.svg" width="54" height="43" alt=""><span>HIPHONEZ <b>ARCADE</b></span></a>
+    <nav aria-label="分享和项目">
+      <button class="share" id="share"><svg aria-hidden="true"><use href="#copy"/></svg><span>复制链接</span></button>
+      <a class="github" target="_blank" href="https://github.com/HiphoneZ/game-room" rel="noopener noreferrer" aria-label="在 GitHub 查看游戏大厅"><svg aria-hidden="true"><use href="#git"/></svg></a>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><h1>选择游戏<i class="slashes" aria-hidden="true"></i></h1>
+      <div class="saves"><svg aria-hidden="true"><use href="#save"/></svg>进度保存在当前浏览器</div>
+    </div>
+    <div id="games">
+      <a class="game-entry" href="/soul-fight/">魂战突围</a>
+    </div>
+    <noscript>请启用 JavaScript 后游玩。</noscript>
+  </main>
+  <template id="release">
+    <article class="release">
+      <div class="feature">
+        <img class="keyart" alt="">
+        <div class="feature-copy">
+          <div class="category"><svg aria-hidden="true"><use href="#pad"/></svg><span class="players"></span><i></i><span class="genre"></span></div>
+          <button type="button" class="log-link" aria-haspopup="dialog">
+            <svg aria-hidden="true"><use href="#history"/></svg>版本日志 <b></b>
+          </button>
+          <h2></h2>
+          <div class="english" lang="en"></div>
+          <p class="pitch"></p>
+          <div class="actions">
+            <a class="primary"><svg aria-hidden="true"><use href="#play"/></svg>开始游戏</a>
+            <button class="guide"><svg aria-hidden="true"><use href="#keys"/></svg>出招表</button>
+          </div>
+          <p class="guide-error" role="status"></p>
+        </div>
+      </div>
+      <section class="previews">
+        <h3><svg aria-hidden="true"><use href="#reel"/></svg>预告片</h3>
+        <div class="film-row"></div>
+      </section>
+    </article>
+  </template>
+  <template id="film">
+    <button type="button" class="film">
+      <img alt="">
+      <span class="round-play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+      <span class="film-copy"><span class="film-type"></span><strong></strong></span>
+      <span class="time"></span>
+    </button>
+  </template>
+  <dialog id="changelog" aria-labelledby="log-heading">
+    <div class="bar"><h2 id="log-heading"><span></span>版本日志</h2><button class="close" aria-label="关闭版本日志" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <div class="updates"></div>
+  </dialog>
+  <dialog id="theater" aria-labelledby="film-heading">
+    <div class="bar"><h2 id="film-heading"></h2><button class="close" type="button" aria-label="关闭播放器" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <video controls playsinline preload="none" aria-label="预告片"></video>
+    <div class="film-foot"><div class="pickers" aria-label="选择预告片"></div><span id="film-note"></span></div>
+  </dialog>
+  <dialog id="moves" aria-labelledby="move-heading">
+    <div class="bar"><h2 id="move-heading"><span></span>出招表</h2><button class="close" type="button" aria-label="关闭出招表" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <div class="switches">
+      <div class="pickers" aria-label="选择出招表">
+        <button id="secrets" aria-pressed="true">隐藏招式</button>
+        <button id="ordinary" aria-pressed="false">普通招式</button>
+      </div>
+      <small>面朝右时，前为 D，后为 A<span>。朝左时互换</span></small>
+    </div>
+    <div id="special">
+      <div class="moves-list" aria-label="选择隐藏招式"></div>
+      <div class="lesson">
+        <div class="demonstration">
+          <video playsinline preload="none" aria-label="隐藏招式演示"></video>
+          <button class="play-move" aria-label="播放招式演示"><svg aria-hidden="true"><use href="#play"/></svg></button>
+        </div>
+        <div class="key-display"></div>
+        <p id="technique"></p>
+        <div id="reward"></div>
+      </div>
+    </div>
+    <div id="normal" hidden></div>
+  </dialog>
+  <dialog id="clipboard" aria-labelledby="copy-heading">
+    <div class="bar"><h2 id="copy-heading">复制大厅链接</h2><button class="close" type="button" aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <input readonly aria-label="大厅链接">
+  </dialog>
+  <div role="status" class="feedback" id="copied"></div>
+</body>
+</html>
