@@ -4,6 +4,8 @@
 
 在大厅里看预告、查出招表，或直接开始游戏。进度保存在当前浏览器。推荐用电脑和键盘游玩《魂战突围》。
 
+点击「预告片」播放《到站叫我》。打开「出招表」可查基础按键，点播浮空连段和隐藏招式，或下载[打印版 PDF](https://hiphonez.github.io/soul-fight/lobby/moves/guide.pdf)。
+
 ## 接入下一款游戏
 
 1. 为游戏建一个独立仓库，用简短的英文小写名，单词之间用连字符。以 `my-game` 为例，发布到 `https://hiphonez.github.io/my-game/`。游戏首页的「返回大厅」链接指向 `/game-room/`。
@@ -25,5 +27,7 @@ export const games = [{
 ```
 
 `id` 与仓库名一致。可选字段包含 `english`、`titleArt`、`releases` 和 `trailers`。版本日志按时间倒序排列。只有《魂战突围》使用 `guide: 'soul-fight'` 和专属出招表。
+
+没有预告片时不显示按钮。一支预告片可直接点击播放。多支时，鼠标悬停、触屏轻点或按方向键展开列表，选片后播放。每支预告片填写 `name`、`type`、`duration`、`video` 和 `cover`，可另填 `poster` 与 `note`。
 
 每个项目单独发布到对应仓库的 GitHub Pages。各游戏共用同一个域名，请给浏览器存档及设置使用不同的数据库名和键名前缀。

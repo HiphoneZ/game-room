@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090c13">
-  <meta name="description" content="HiphoneZ 游戏大厅。在线玩《魂战突围》，看两部预告片，查看体术和隐藏擂台出招表。">
+  <meta name="description" content="HiphoneZ 游戏大厅。在线玩《魂战突围》，看预告片，查基础招式，看浮空连段和隐藏招式演示。">
   <meta property="og:title" content="HiphoneZ Arcade · 游戏大厅">
   <meta property="og:description" content="开局一双拳，刀枪全靠抢。现在就玩《魂战突围》。">
   <meta property="og:image" content="https://hiphonez.github.io/soul-fight/poster.jpg">
@@ -12,10 +12,10 @@
   <link rel="canonical" href="https://hiphonez.github.io/game-room/">
   <title>游戏大厅 · HiphoneZ Arcade</title>
   <link rel="icon" type="image/svg+xml" href="lobby/pad.svg">
-  <link rel="stylesheet" href="lobby/hall.css">
+  <link rel="stylesheet" href="lobby/hall.css?v=1.1.0">
   <link rel="preload" as="image" href="/soul-fight/lobby/heroes.webp" fetchpriority="high">
   <link rel="preload" as="image" href="/soul-fight/lobby/title.webp" fetchpriority="high">
-  <script type="module" src="lobby/hall.js"></script>
+  <script type="module" src="lobby/hall.js?v=1.1.0"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="symbol-bank">
@@ -64,23 +64,14 @@
           <div class="actions">
             <a class="primary"><svg aria-hidden="true"><use href="#play"/></svg>开始游戏</a>
             <button class="guide"><svg aria-hidden="true"><use href="#keys"/></svg>出招表</button>
+            <div class="film-launch">
+              <button class="trailer" type="button"><svg aria-hidden="true"><use href="#reel"/></svg>预告片</button>
+            </div>
           </div>
           <p class="guide-error" role="status"></p>
         </div>
       </div>
-      <section class="previews">
-        <h3><svg aria-hidden="true"><use href="#reel"/></svg>预告片</h3>
-        <div class="film-row"></div>
-      </section>
     </article>
-  </template>
-  <template id="film">
-    <button type="button" class="film">
-      <img alt="">
-      <span class="round-play"><svg aria-hidden="true"><use href="#play"/></svg></span>
-      <span class="film-copy"><span class="film-type"></span><strong></strong></span>
-      <span class="time"></span>
-    </button>
   </template>
   <dialog id="changelog" aria-labelledby="log-heading">
     <div class="bar"><h2 id="log-heading"><span></span>版本日志</h2><button class="close" aria-label="关闭版本日志" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
@@ -92,19 +83,20 @@
     <div class="film-foot"><div class="pickers" aria-label="选择预告片"></div><span id="film-note"></span></div>
   </dialog>
   <dialog id="moves" aria-labelledby="move-heading">
-    <div class="bar"><h2 id="move-heading"><span></span>出招表</h2><button class="close" type="button" aria-label="关闭出招表" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <div class="bar"><h2 id="move-heading"><span></span>出招表</h2><a id="print-guide" href="" target="_blank" rel="noopener" hidden>打印版 PDF</a><button class="close" type="button" aria-label="关闭出招表" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
     <div class="switches">
       <div class="pickers" aria-label="选择出招表">
-        <button id="secrets" aria-pressed="true">隐藏招式</button>
-        <button id="ordinary" aria-pressed="false">普通招式</button>
+        <button id="ordinary" aria-pressed="true">基础招式</button>
+        <button id="air" aria-pressed="false">浮空连段</button>
+        <button id="secrets" aria-pressed="false">隐藏招式</button>
       </div>
       <small>面朝右时，前为 D，后为 A<span>。朝左时互换</span></small>
     </div>
-    <div id="special">
-      <div class="moves-list" aria-label="选择隐藏招式"></div>
+    <div id="special" hidden>
+      <div class="moves-list" aria-label="选择招式演示"></div>
       <div class="lesson">
         <div class="demonstration">
-          <video playsinline preload="none" aria-label="隐藏招式演示"></video>
+          <video playsinline preload="none" aria-label="招式演示"></video>
           <button class="play-move" aria-label="播放招式演示"><svg aria-hidden="true"><use href="#play"/></svg></button>
         </div>
         <div class="key-display"></div>
@@ -112,7 +104,7 @@
         <div id="reward"></div>
       </div>
     </div>
-    <div id="normal" hidden></div>
+    <div id="normal"></div>
   </dialog>
   <dialog id="clipboard" aria-labelledby="copy-heading">
     <div class="bar"><h2 id="copy-heading">复制大厅链接</h2><button class="close" type="button" aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button></div>

@@ -49,6 +49,7 @@ function chosen(container,index) {
 function screenFilm(game,initial) {
   const options=theater.querySelector('.pickers')
   options.replaceChildren()
+  options.hidden=game.trailers.length===1
   function select(i) {
     const film=game.trailers[i]
     chosen(options,i)
@@ -59,12 +60,96 @@ function screenFilm(game,initial) {
   }
   for(const [i,film] of game.trailers.entries()){
     const btn=el('button',film.type+'  '+film.duration)
+    btn.setAttribute('aria-label','播放《'+film.name+'》')
     btn.onclick=()=>select(i)
     options.append(btn)
   }
   theater.showModal()
   select(initial)
 }
+function installTrailers(game,launch){
+  const films=game.trailers
+  if(!films.length){launch.remove();return}
+  const trigger=launch.querySelector('.trailer')
+  if(films.length===1){
+    trigger.setAttribute('aria-haspopup','dialog')
+    trigger.title='播放《'+films[0].name+'》'
+    trigger.onclick=()=>screenFilm(game,0)
+    return
+  }
+
+  const list=el('div')
+  list.id='films-'+game.id
+  list.className='film-options'
+  list.setAttribute('role','group')
+  list.setAttribute('aria-label','选择预告片')
+  list.hidden=true
+  trigger.setAttribute('aria-controls',list.id)
+  trigger.setAttribute('aria-expanded','false')
+  launch.append(list)
+
+  let closeTimer
+  function hide(){
+    clearTimeout(closeTimer)
+    list.hidden=true
+    trigger.setAttribute('aria-expanded','false')
+    document.removeEventListener('pointerdown',outside)
+    document.removeEventListener('keydown',escape)
+  }
+  function outside(e){if(!launch.contains(e.target))hide()}
+  function escape(e){
+    if(e.key!=='Escape')return
+    if(list.contains(document.activeElement))trigger.focus()
+    hide()
+  }
+  function open(){
+    clearTimeout(closeTimer)
+    if(!list.hidden)return
+    trigger.setAttribute('aria-expanded','true')
+    list.hidden=false
+    const {top,bottom}=trigger.getBoundingClientRect()
+    const below=window.innerHeight-bottom
+    const up=below<list.scrollHeight+16 && top>below
+    list.classList.toggle('above',up)
+    list.style.maxHeight=Math.max(90,(up?top:below)-16)+'px'
+    document.addEventListener('pointerdown',outside)
+    document.addEventListener('keydown',escape)
+  }
+  for(const [i,film]of films.entries()){
+    const pick=el('button')
+    pick.type='button'
+    pick.setAttribute('aria-haspopup','dialog')
+    const label=el('span')
+    label.append(el('strong',film.name),el('small',film.type))
+    pick.append(label,el('time',film.duration))
+    pick.onclick=()=>{
+      trigger.focus({preventScroll:true})
+      hide()
+      screenFilm(game,i)
+    }
+    list.append(pick)
+  }
+  launch.onpointerenter=e=>{if(e.pointerType==='mouse')open()}
+  launch.onpointerleave=e=>{
+    if(e.pointerType==='mouse'&&!list.contains(document.activeElement))closeTimer=setTimeout(hide,160)
+  }
+  launch.onfocusout=e=>{if(!launch.contains(e.relatedTarget))hide()}
+  trigger.onclick=e=>{
+    if(!list.hidden&&e.detail && e.pointerType!=='mouse'){hide();return}
+    open()
+    if(!e.detail)list.firstElementChild.focus()
+  }
+  launch.onkeydown=e=>{
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return
+    e.preventDefault()
+    open()
+    const i=Array.from(list.children).indexOf(e.target)
+    const end=films.length-1
+    const next=e.key==='Home'?0:e.key==='End'?end:e.key==='ArrowDown'?(i+1)%films.length:i<=0?end:i-1
+    list.children[next].focus()
+  }
+}
+
 function showLog(game){
   const dialog=get('changelog')
   get('log-heading').querySelector('span').textContent=game.name
@@ -115,7 +200,7 @@ function release(game){
       button.setAttribute('aria-busy','true')
       find('.guide-error').textContent=''
       try {
-        const data=await import(new URL('lobby/techniques.js',game.base).href)
+        const data=await import(new URL('lobby/techniques.js?v='+game.releases[0].version,game.base).href)
         const open=installGuide(game,data)
         button.onclick=open
         open()
@@ -127,81 +212,89 @@ function release(game){
       }
     }
   } else find('.guide').remove()
-  if(!game.trailers?.length)find('.previews').remove()
-  else {
-    for(const [i,film]of game.trailers.entries()){
-      const button=copyOf('film')
-      button.querySelector('img').src=film.cover
-      button.querySelector('img').loading='lazy'
-      button.querySelector('.film-type').textContent=film.type
-      button.querySelector('strong').textContent=film.name
-      button.querySelector('.time').textContent=film.duration
-      button.setAttribute('aria-label','播放'+film.type+'《'+film.name+'》 '+film.duration)
-      button.onclick=()=>screenFilm(game,i)
-      find('.film-row').append(button)
-    }
-  }
+  installTrailers(game,find('.film-launch'))
   return card
 }
 
 // Keep the guide and its media out of the initial request path.
-function installGuide(game,{secrets,groups}){
-  // Shown keys match the direction in the actual footage.
+function installGuide(game,{secrets,airCombos=[],groups,printable}){
   const list=moves.querySelector('.moves-list')
-  let currentMove=0
-  function selectMove(index,autoplay) {
-    const m=secrets[index],src=new URL('lobby/moves/'+m.file,game.base).href
+  const tabs={ordinary:[],air:airCombos,secrets}
+  const pdf=get('print-guide')
+  pdf.hidden=!printable
+  if(printable)pdf.href=new URL(printable,game.base).href
+  get('air').hidden=!airCombos.length
+  const media=(m,ext)=>new URL('lobby/moves/'+m.file+'.'+ext+'?v='+game.releases[0].version,game.base).href
+  let currentMove
+  function playMove(){
+    const m=currentMove
+    lesson.controls=true
+    startLesson.hidden=true
+    setMovie(lesson,media(m,'mp4'),media(m,'webp'),m.name+' · 招式演示')
+    play(lesson)
+  }
+  function selectMove(m,index,autoplay) {
     chosen(list,index)
     const combo=moves.querySelector('.key-display')
     combo.replaceChildren()
-    for(const [i,key] of m.keys.entries()){
-      if(i)combo.append(el('span','+'))
-      combo.append(el('kbd',key))
+    const steps=m.steps||[m.keys]
+    for(const [i,chord] of steps.entries()){
+      const group=el('span')
+      if(i)group.append(el('span','→'))
+      for(const [n,key] of chord.entries()){
+        if(n)group.append(el('span','+'))
+        group.append(el('kbd',key))
+      }
+      combo.append(group)
     }
-    combo.append(el('small','贴身同时按住'))
+    if(steps.length===1)combo.append(el('small','贴身同时按住'))
     get('technique').textContent=m.note
-    get('reward').textContent='解锁成就「'+m.award+'」'
-    currentMove=index
-    lesson.controls=autoplay
-    startLesson.hidden=autoplay
-    if(autoplay){
-      setMovie(lesson,src+'.mp4',src+'.webp',m.name+' · 招式演示')
-      play(lesson)
-    }else{
-      stopMovie(lesson)
-      lesson.poster=src+'.webp'
-      startLesson.setAttribute('aria-label','播放'+m.name+'演示')
+    get('reward').textContent=m.award?'解锁成就「'+m.award+'」':m.tip
+    currentMove=m
+    startLesson.setAttribute('aria-label','播放'+m.name+'演示')
+    if(autoplay)playMove()
+    else {
+      lesson.controls=false
+      lesson.poster=media(m,'webp')
+      lesson.setAttribute('aria-label',m.name+' · 招式演示')
+      startLesson.hidden=false
     }
   }
-  for(const [i,m]of secrets.entries()){
-    const button=el('button')
-    const label=el('span')
-    label.append(el('strong',m.name),el('small',m.hero))
-    const thumb=el('img')
-    thumb.alt=''
-    thumb.src=new URL('lobby/moves/'+m.file,game.base).href+'.webp'
-    button.append(thumb,label)
-    button.onclick=()=>selectMove(i,true)
-    list.append(button)
+  startLesson.onclick=playMove
+  lesson.onplay=()=>{startLesson.hidden=true}
+  lesson.onended=()=>{
+    lesson.controls=false
+    startLesson.hidden=false
+    startLesson.setAttribute('aria-label','重播'+currentMove.name+'演示')
   }
-  startLesson.onclick=()=>selectMove(currentMove,true)
-  lesson.addEventListener('play',()=>{startLesson.hidden=true})
-  lesson.addEventListener('ended',()=>{lesson.controls=false;startLesson.hidden=false;startLesson.setAttribute('aria-label','重播'+secrets[currentMove].name+'演示')})
-  function showSpecial(hidden) {
-    get('secrets').setAttribute('aria-pressed',String(hidden))
-    get('ordinary').setAttribute('aria-pressed',String(!hidden))
-    get('normal').hidden=hidden
-    get('special').hidden=!hidden
-    if(!hidden)stopMovie(lesson)
-    else selectMove(0,false)
+  function showTab(name){
+    for(const key of Object.keys(tabs))get(key).setAttribute('aria-pressed',String(key===name))
+    const items=tabs[name]
+    get('normal').hidden=items.length>0
+    get('special').hidden=!items.length
+    moves.scrollTop=0
+    stopMovie(lesson)
+    list.replaceChildren()
+    if(!items.length)return
+    for(const [i,m]of items.entries()){
+      const button=el('button')
+      const label=el('span')
+      label.append(el('strong',m.name),el('small',m.hero))
+      const thumb=el('img')
+      thumb.alt=''
+      thumb.src=media(m,'webp')
+      button.append(thumb,label)
+      button.onclick=()=>selectMove(m,i,true)
+      list.append(button)
+    }
+    selectMove(items[0],0,false)
   }
-  get('ordinary').onclick=()=>showSpecial(false)
-  get('secrets').onclick=()=>showSpecial(true)
+  for(const key of Object.keys(tabs))get(key).onclick=()=>showTab(key)
   function openGuide(){
     get('move-heading').querySelector('span').textContent=game.name
-    showSpecial(true)
+    renderTable(0)
+    showTab('ordinary')
     moves.showModal()
-    moves.scrollTop=0
   }
   function renderTable(index){
     const normal=get('normal')
@@ -227,8 +320,8 @@ function installGuide(game,{secrets,groups}){
       const tr=body.insertRow()
       const th=el('th')
       th.scope='row'
-      for(const token of command.split(/(前|后|[A-Z]|空格)/).filter(Boolean)){
-        if(/^(前|后|[A-Z]|空格)$/.test(token))th.append(el('kbd',token))
+      for(const token of command.split(/(Tab|前|后|[A-Z]|空格)/).filter(Boolean)){
+        if(/^(Tab|前|后|[A-Z]|空格)$/.test(token))th.append(el('kbd',token))
         else th.append(document.createTextNode(token))
       }
       tr.append(th)
@@ -238,7 +331,6 @@ function installGuide(game,{secrets,groups}){
     }
     normal.replaceChildren(navigation,legend,table)
   }
-  renderTable(1)
   return openGuide
 }
 
@@ -248,7 +340,7 @@ async function loadGame(link,index) {
   const base=new URL(link.href)
   const id=base.pathname.split('/').filter(Boolean).at(-1)
   const url=path=>new URL(path,base).href
-  const {games}=await import(url('lobby/games.js'))
+  const {games}=await import(url('lobby/games.js?v=1.1.0'))
   const game=games.find(item=>item.id===id)
   if (!game) throw new Error('未找到游戏资料 '+id)
   const trailers=(game.trailers||[]).map(film=>({
