@@ -4,7 +4,7 @@
 
 在大厅里看预告、查出招表，或直接开始游戏。进度保存在当前浏览器。推荐用电脑和键盘游玩《魂战突围》。
 
-点击「预告片」播放《到站叫我》。打开「出招表」可查基础按键，点播浮空连段和隐藏招式，或下载[打印版 PDF](https://hiphonez.github.io/soul-fight/lobby/moves/guide.pdf)。
+从「预告片」选择《这一枪，开不开？》或《到站叫我》。打开「出招表」可查基础按键，点播浮空连段和隐藏招式，或下载[打印版 PDF](https://hiphonez.github.io/soul-fight/lobby/moves/guide.pdf)。
 
 ## 接入下一款游戏
 

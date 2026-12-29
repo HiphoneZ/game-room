@@ -340,7 +340,7 @@ async function loadGame(link,index) {
   const base=new URL(link.href)
   const id=base.pathname.split('/').filter(Boolean).at(-1)
   const url=path=>new URL(path,base).href
-  const {games}=await import(url('lobby/games.js?v=1.1.0'))
+  const {games}=await import(url('lobby/games.js?v=1.1.1'))
   const game=games.find(item=>item.id===id)
   if (!game) throw new Error('未找到游戏资料 '+id)
   const trailers=(game.trailers||[]).map(film=>({
